@@ -1,0 +1,10 @@
+# Old single-file version (superseded by index.html + js/ + css/)
+link_budget_commander_event_qualifier_edition.html
+
+# Editor / OS / tooling
+.vscode/
+.idea/
+.claude/
+node_modules/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,220 @@
+/* ============================================================================
+   screens.css — start screen, countdown, coach bar, level cards, submit status
+   ============================================================================ */
+a.btn { text-decoration: none; }
+
+/* ---------- Start screen ---------- */
+.start-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 16px 24px;
+  overflow-y: auto;
+  background:
+    radial-gradient(ellipse at 50% 30%, rgba(14, 165, 233, 0.16), transparent 60%),
+    linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+    var(--bg-deep);
+  background-size: auto, 28px 28px, 28px 28px, auto;
+}
+.organizer-link {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  font-size: 11px;
+  opacity: 0.85;
+}
+.start-card {
+  width: 100%;
+  max-width: 760px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+.start-title {
+  margin: 0;
+  font-size: clamp(32px, 6vw, 54px);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+.start-tag {
+  margin: 0;
+  max-width: 560px;
+  color: #cbd5e1;
+  font-size: 15px;
+}
+.start-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+}
+.start-step {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: rgba(11, 18, 34, 0.85);
+  border: 1px solid var(--border-soft);
+  font-size: 12.5px;
+}
+.step-n {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: 12px;
+  background: rgba(56, 189, 248, 0.18);
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  color: #7dd3fc;
+}
+.start-btn {
+  margin-top: 6px;
+  padding: 16px 40px;
+  font-size: 19px;
+  font-weight: 800;
+  border-radius: 14px;
+  animation: startGlow 2.2s ease-in-out infinite;
+}
+.start-btn:disabled { opacity: 0.7; animation: none; cursor: wait; }
+@keyframes startGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.45), 0 4px 18px rgba(14, 165, 233, 0.35); }
+  50% { box-shadow: 0 0 0 10px rgba(56, 189, 248, 0), 0 4px 26px rgba(14, 165, 233, 0.55); }
+}
+.start-mode {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+
+/* ---------- Countdown ---------- */
+.countdown-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none; /* players can set up the radio during the countdown */
+  background: radial-gradient(circle at center, rgba(5, 10, 20, 0.78), rgba(5, 10, 20, 0.25) 70%);
+}
+.cd-card { text-align: center; }
+.cd-level {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--cyan);
+}
+.cd-num {
+  font-family: var(--font-mono);
+  font-size: 110px;
+  font-weight: 900;
+  line-height: 1.1;
+  color: #fff;
+  text-shadow: 0 0 30px rgba(56, 189, 248, 0.7);
+}
+.cd-goal { font-size: 16px; color: #e2e8f0; }
+.cd-hint { font-size: 12px; margin-top: 6px; }
+
+/* ---------- Coach bar ---------- */
+.coach-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius-lg);
+  background: rgba(8, 47, 73, 0.45);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  font-size: 13.5px;
+  min-height: 46px;
+  transition: border-color 0.2s, background 0.2s;
+}
+.coach-bar[data-tone="ok"]   { background: rgba(6, 78, 59, 0.35);  border-color: rgba(16, 185, 129, 0.5); }
+.coach-bar[data-tone="warn"] { background: rgba(120, 53, 15, 0.38); border-color: rgba(245, 158, 11, 0.6); }
+.coach-bar[data-tone="bad"]  { background: rgba(127, 29, 29, 0.4);  border-color: rgba(239, 68, 68, 0.65); }
+.coach-icon { font-size: 18px; }
+.coach-text { flex: 1; color: #f1f5f9; }
+.coach-text b { color: #fff; }
+.coach-eta { font-size: 11.5px; color: var(--text-dim); white-space: nowrap; }
+
+/* Safe / risky dots on modulation buttons (Beginner only) */
+.seg-btn { position: relative; }
+.seg-btn.mod-safe::after,
+.seg-btn.mod-risky::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.seg-btn.mod-safe::after  { background: #10b981; box-shadow: 0 0 6px #10b981; }
+.seg-btn.mod-risky::after { background: #ef4444; box-shadow: 0 0 6px #ef4444; }
+
+/* ---------- Level select ---------- */
+.lvl-banner {
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border-radius: var(--radius-md);
+  font-size: 12.5px;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: rgba(8, 47, 73, 0.35);
+}
+.lvl-banner[data-tone="ok"]   { border-color: rgba(16, 185, 129, 0.5); background: rgba(6, 78, 59, 0.35); }
+.lvl-banner[data-tone="warn"] { border-color: rgba(245, 158, 11, 0.55); background: rgba(120, 53, 15, 0.3); }
+
+.mission-card { position: relative; }
+.mission-card .m-help { font-size: 10.5px; color: #7dd3fc; }
+.mission-card.is-disabled { opacity: 0.55; cursor: not-allowed; }
+.mission-card.is-disabled:hover { background: rgba(11, 18, 34, 0.92); border-color: var(--border-soft); }
+.mission-card.is-disabled:active { transform: none; }
+.mission-card .m-lock {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  background: rgba(15, 23, 42, 0.95);
+  border: 1px solid var(--border-soft);
+  color: #e2e8f0;
+}
+
+/* ---------- Debrief submit status ---------- */
+.submit-status {
+  margin-bottom: 12px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 12.5px;
+  border: 1px solid var(--border-soft);
+}
+.submit-pending { border-color: rgba(56, 189, 248, 0.45); background: rgba(8, 47, 73, 0.35); }
+.submit-ok      { border-color: rgba(16, 185, 129, 0.55); background: rgba(6, 78, 59, 0.35); color: #a7f3d0; }
+.submit-error   { border-color: rgba(239, 68, 68, 0.6);  background: rgba(127, 29, 29, 0.35); color: #fecaca; }
+
+@media (max-width: 640px) {
+  .start-steps { grid-template-columns: 1fr; }
+  .start-btn { width: 100%; }
+  .coach-bar { flex-wrap: wrap; }
+  .coach-eta { width: 100%; }
+}

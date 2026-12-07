@@ -1,0 +1,154 @@
+/* ============================================================================
+   base.css — design tokens, reset, utilities, buttons, badges, animations
+   ============================================================================ */
+/* =========================================================================
+   DESIGN TOKENS & BASE RESET (Zero External Dependencies)
+   ========================================================================= */
+:root {
+  --bg-deep: #070d19;
+  --bg-surface: #0f172a;
+  --bg-panel: #131e35;
+  --bg-card: #0b1222;
+  --border: rgba(56, 189, 248, 0.18);
+  --border-soft: rgba(148, 163, 184, 0.16);
+  --text-main: #e2e8f0;
+  --text-dim: #94a3b8;
+  --text-muted: #64748b;
+  --cyan: #38bdf8;
+  --cyan-dark: #0284c7;
+  --emerald: #10b981;
+  --amber: #f59e0b;
+  --crimson: #ef4444;
+  --purple: #a855f7;
+  --radius-lg: 14px;
+  --radius-md: 10px;
+  --radius-sm: 8px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--bg-deep);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  line-height: 1.4;
+  overflow-x: hidden;
+  overscroll-behavior-y: none;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  background-image:
+    linear-gradient(rgba(56, 189, 248, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.035) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.mono { font-family: var(--font-mono); }
+.hidden { display: none !important; }
+.text-cyan { color: var(--cyan); }
+.text-emerald { color: var(--emerald); }
+.text-amber { color: var(--amber); }
+.text-crimson { color: var(--crimson); }
+.text-purple { color: var(--purple); }
+.text-dim { color: var(--text-dim); }
+
+/* =========================================================================
+   SCROLLBARS & BUTTONS
+   ========================================================================= */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-deep); }
+::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
+  user-select: none;
+  touch-action: manipulation;
+}
+button:active { transform: scale(0.97); }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid var(--border-soft);
+  background: rgba(30, 41, 59, 0.85);
+  color: var(--text-main);
+  transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+  white-space: nowrap;
+}
+.btn:hover { background: rgba(51, 65, 85, 0.9); border-color: rgba(148, 163, 184, 0.35); }
+.btn-primary {
+  background: linear-gradient(180deg, #0ea5e9, #0284c7);
+  border-color: rgba(56, 189, 248, 0.6);
+  color: #fff;
+  box-shadow: 0 2px 10px rgba(14, 165, 233, 0.25);
+}
+.btn-primary:hover { background: linear-gradient(180deg, #38bdf8, #0ea5e9); }
+.btn-emerald {
+  background: linear-gradient(180deg, #10b981, #059669);
+  border-color: rgba(16, 185, 129, 0.6);
+  color: #fff;
+}
+.btn-emerald:hover { background: linear-gradient(180deg, #34d399, #10b981); }
+.btn-danger {
+  background: rgba(127, 29, 29, 0.55);
+  border-color: rgba(239, 68, 68, 0.5);
+  color: #fecaca;
+}
+.btn-danger:hover { background: rgba(153, 27, 27, 0.75); }
+.btn-cyan-outline {
+  background: rgba(8, 47, 73, 0.65);
+  border-color: rgba(56, 189, 248, 0.45);
+  color: #bae6fd;
+}
+.btn-cyan-outline:hover { background: rgba(12, 74, 110, 0.85); }
+.btn-lg { padding: 11px 16px; font-size: 13px; border-radius: var(--radius-md); }
+
+/* Status badges (used across HUD, modals and tables) */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border: 1px solid transparent;
+}
+.badge-cyan { background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.35); }
+.badge-emerald { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.4); }
+.badge-amber { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border-color: rgba(245, 158, 11, 0.4); }
+.badge-crimson { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border-color: rgba(239, 68, 68, 0.5); }
+.badge-purple { background: rgba(168, 85, 247, 0.18); color: #d8b4fe; border-color: rgba(168, 85, 247, 0.45); }
+
+@keyframes pulseAlert {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+.animate-alert { animation: pulseAlert 0.85s infinite; }
+
+@media (max-width: 640px) {
+  .hide-sm { display: none; }
+  .btn { padding: 7px 9px; font-size: 11px; }
+}

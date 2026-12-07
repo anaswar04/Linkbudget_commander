@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Link Budget Commander — Event Qualifier Edition</title>
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/modals.css" />
+  <link rel="stylesheet" href="css/screens.css" />
+</head>
+<body>
+
+  <!-- ==================== TOP NAVIGATION & LIVE HUD ==================== -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-row">
+        <div class="brand-group">
+          <button id="btnMissions" class="mission-title-btn" title="Choose level">
+            <span>☰ <span id="hudMissionName">Choose a level</span></span>
+          </button>
+          <span id="hudModeBadge" class="badge badge-cyan">READY</span>
+        </div>
+
+        <div class="nav-actions">
+          <button id="btnGuide" class="btn">📘 Guide</button>
+          <button id="btnMute" class="btn" title="Toggle sound">🔊</button>
+        </div>
+      </div>
+
+      <!-- Participant & Live Telemetry HUD Strip -->
+      <div class="hud-strip">
+        <!-- Participant Identity -->
+        <div class="participant-chip">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+            <div id="hudAvatar" class="participant-avatar">?</div>
+            <div style="min-width:0;">
+              <div id="hudPlayerName" style="font-weight:700;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:135px;">Free play</div>
+              <div id="hudPlayerId" class="mono text-dim" style="font-size:10px;">Scores stay on this device</div>
+            </div>
+          </div>
+          <button id="btnLogout" class="btn hidden" style="padding:4px 8px;font-size:10px;">Log out</button>
+        </div>
+
+        <!-- Quota & Battery Progress Bars -->
+        <div class="hud-meters">
+          <div class="meter-box">
+            <div class="meter-head">
+              <span class="text-dim">DATA QUOTA</span>
+              <span id="hudDataText" class="text-emerald">0 / 240 MB</span>
+            </div>
+            <div class="progress-track">
+              <div id="hudDataBar" class="progress-fill" style="width:0%;background:linear-gradient(90deg,#0ea5e9,#10b981);"></div>
+            </div>
+          </div>
+
+          <div class="meter-box" style="max-width:150px;">
+            <div class="meter-head">
+              <span class="text-dim">BATTERY</span>
+              <span id="hudBatText" class="text-cyan">100%</span>
+            </div>
+            <div class="progress-track">
+              <div id="hudBatBar" class="progress-fill" style="width:100%;background:#10b981;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Score Projection & Mission Timer -->
+        <div class="hud-right-metrics">
+          <div class="metric-pill">
+            <span class="lbl">PROJ. SCORE</span>
+            <span id="hudProjScore" class="val text-purple">0 <span style="font-size:10px;color:#94a3b8;">/1000</span></span>
+          </div>
+          <div class="metric-pill">
+            <span class="lbl">TIME LEFT</span>
+            <span id="hudTimeText" class="val">60.0s</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN VISUAL WORKSPACE ==================== -->
+  <main class="main-wrap">
+    <div class="visual-grid">
+
+      <!-- LEFT PANEL: I/Q CONSTELLATION & CORE RF METRICS -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">
+            <span class="dot" style="background:var(--cyan);box-shadow:0 0 8px var(--cyan);"></span>
+            I/Q Constellation
+          </h2>
+          <span id="linkStatusBadge" class="badge badge-emerald">LINK LOCKED</span>
+        </div>
+
+        <div class="canvas-shell constellation-shell">
+          <canvas id="constellationCanvas"></canvas>
+          <div id="linkDropOverlay" class="drop-overlay hidden">
+            <div class="drop-banner">⚠ HIGH BER — PACKET COLLAPSE</div>
+          </div>
+        </div>
+
+        <div class="telemetry-grid">
+          <div class="tel-cell">
+            <div class="k">SNR (Chan)</div>
+            <div id="telSnr" class="v text-cyan">16.0 dB</div>
+          </div>
+          <div class="tel-cell">
+            <div class="k">Live BER</div>
+            <div id="telBer" class="v text-emerald">1.0e-6</div>
+          </div>
+          <div class="tel-cell">
+            <div class="k">Goodput</div>
+            <div id="telGoodput" class="v text-emerald">15.0 Mbps</div>
+          </div>
+          <div class="tel-cell">
+            <div class="k">Shannon C</div>
+            <div id="telShannon" class="v text-amber">53.6 Mbps</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT PANEL: CHANNEL RADAR FORECAST & LINK BUDGET -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">
+            <span class="dot" style="background:var(--emerald);box-shadow:0 0 8px var(--emerald);"></span>
+            RF Link Path &amp; 10s Channel Forecast
+          </h2>
+          <span id="activeHazardTag" class="badge badge-cyan">CHANNEL: CLEAR</span>
+        </div>
+
+        <div class="canvas-shell radar-shell">
+          <canvas id="channelCanvas"></canvas>
+        </div>
+
+        <div class="telemetry-grid">
+          <div class="tel-cell">
+            <div class="k">RX Power (Prx)</div>
+            <div id="telPrx" class="v">-80.0 dBm</div>
+          </div>
+          <div class="tel-cell">
+            <div class="k">Noise Floor (N)</div>
+            <div id="telNoise" class="v text-amber">-98.0 dBm</div>
+          </div>
+          <div class="tel-cell">
+            <div class="k">Path + Fade</div>
+            <div id="telLoss" class="v text-crimson">-120.0 dB</div>
+          </div>
+          <div class="tel-cell">
+            <div class="k">Eff SNR (+FEC)</div>
+            <div id="telEffSnr" class="v text-cyan">17.5 dB</div>
+          </div>
+        </div>
+
+        <!-- SANDBOX MANUAL HAZARD CONTROLS (Visible only in RF Bench Practice) -->
+        <div id="sandboxControls" class="sandbox-box hidden">
+          <div>
+            <div class="ctrl-head" style="margin-bottom:4px;">
+              <span class="ctrl-label text-cyan">Path Loss (L_path)</span>
+              <span id="sbPathVal" class="ctrl-meta">120 dB</span>
+            </div>
+            <input id="sbPathSlider" type="range" min="100" max="140" step="1" value="120" class="rf-slider" />
+          </div>
+          <div>
+            <div class="ctrl-head" style="margin-bottom:4px;">
+              <span class="ctrl-label text-amber">Rain / Dust Fade</span>
+              <span id="sbFadeVal" class="ctrl-meta">0 dB</span>
+            </div>
+            <input id="sbFadeSlider" type="range" min="0" max="22" step="1" value="0" class="rf-slider" />
+          </div>
+          <div>
+            <div class="ctrl-head" style="margin-bottom:4px;">
+              <span class="ctrl-label text-crimson">RF Jammer Noise</span>
+              <span id="sbJamVal" class="ctrl-meta">0 dB</span>
+            </div>
+            <input id="sbJamSlider" type="range" min="0" max="20" step="1" value="0" class="rf-slider" />
+          </div>
+          <div>
+            <div class="ctrl-head" style="margin-bottom:4px;">
+              <span class="ctrl-label text-purple">Multipath Jitter</span>
+              <span id="sbMultiVal" class="ctrl-meta">0%</span>
+            </div>
+            <input id="sbMultiSlider" type="range" min="0" max="100" step="5" value="0" class="rf-slider" />
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== COACH (Beginner: full help, Intermediate: warnings, Expert: none) ==================== -->
+    <section id="coachBar" class="coach-bar hidden" data-tone="info">
+      <span class="coach-icon">🧭</span>
+      <span id="coachText" class="coach-text">Coach ready.</span>
+      <span id="coachEta" class="coach-eta mono"></span>
+    </section>
+
+    <!-- ==================== BOTTOM RF CONTROL DECK ==================== -->
+    <section class="panel">
+      <div class="controls-grid">
+        <!-- 1. TX Power Slider -->
+        <div class="ctrl-block">
+          <div class="ctrl-head">
+            <label for="txPowerSlider" class="ctrl-label">TX Power (P<sub>tx</sub>)</label>
+            <span class="ctrl-meta">
+              <span id="ctrlTxDbm" class="text-cyan">24 dBm</span>
+              <span id="ctrlTxWatt" class="text-dim">(0.25 W)</span>
+            </span>
+          </div>
+          <input id="txPowerSlider" type="range" min="10" max="36" step="1" value="24" class="rf-slider" />
+          <div class="slider-foot">
+            <span>10 dBm (Eco)</span>
+            <span id="ctrlDrainRate" class="text-emerald">Drain: Low</span>
+            <span>36 dBm (Max)</span>
+          </div>
+        </div>
+
+        <!-- 2. Bandwidth Selector (1 MHz to 20 MHz) -->
+        <div class="ctrl-block">
+          <div class="ctrl-head">
+            <span class="ctrl-label">Bandwidth (B)</span>
+            <span id="ctrlBwNoiseNote" class="ctrl-meta text-amber">N: -98.0 dBm</span>
+          </div>
+          <div class="seg-group seg-5" id="bwButtons">
+            <button data-bw="1" class="seg-btn">1M</button>
+            <button data-bw="2" class="seg-btn">2M</button>
+            <button data-bw="5" class="seg-btn">5M</button>
+            <button data-bw="10" class="seg-btn active">10M</button>
+            <button data-bw="20" class="seg-btn">20M</button>
+          </div>
+        </div>
+
+        <!-- 3. Modulation Selector -->
+        <div class="ctrl-block">
+          <div class="ctrl-head">
+            <span class="ctrl-label">Modulation</span>
+            <span id="ctrlModBits" class="ctrl-meta text-cyan">2 bits/sym</span>
+          </div>
+          <div class="seg-group seg-4" id="modButtons">
+            <button data-mod="BPSK" class="seg-btn">BPSK</button>
+            <button data-mod="QPSK" class="seg-btn active">QPSK</button>
+            <button data-mod="16QAM" class="seg-btn">16Q</button>
+            <button data-mod="64QAM" class="seg-btn">64Q</button>
+          </div>
+        </div>
+
+        <!-- 4. FEC Selector -->
+        <div class="ctrl-block">
+          <div class="ctrl-head">
+            <span class="ctrl-label">FEC Code</span>
+            <span id="ctrlFecGain" class="ctrl-meta text-emerald">+1.5 dB</span>
+          </div>
+          <div class="seg-group seg-3" id="fecButtons">
+            <button data-fec="0.5" class="seg-btn">1/2</button>
+            <button data-fec="0.75" class="seg-btn active">3/4</button>
+            <button data-fec="1" class="seg-btn">OFF</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer-bar">
+    <span>Link Budget Commander • ECE Wireless Communications</span>
+    <span class="mono">Keys: 1–4 modulation · ←/→ TX power · ↑/↓ bandwidth · F = FEC</span>
+  </footer>
+
+  <!-- ==================== START SCREEN ==================== -->
+  <div id="startScreen" class="start-screen">
+    <a href="admin.html" class="btn organizer-link">🔐 Organizer login</a>
+    <div class="start-card">
+      <div class="modal-sub">ECE Wireless Communications</div>
+      <h1 class="start-title">Link Budget <span class="text-cyan">Commander</span></h1>
+      <p class="start-tag">Keep a radio link alive through rain, dust storms and jammers. Deliver the data before the time and the battery run out.</p>
+      <div class="start-steps">
+        <div class="start-step"><span class="step-n">1</span><div><b>Watch the forecast</b><br><span class="text-dim">Hazards scroll toward the NOW line.</span></div></div>
+        <div class="start-step"><span class="step-n">2</span><div><b>Speed vs safety</b><br><span class="text-dim">QAM is fast but fragile. BPSK/QPSK survive storms.</span></div></div>
+        <div class="start-step"><span class="step-n">3</span><div><b>Save battery</b><br><span class="text-dim">More TX power drains the battery fast.</span></div></div>
+      </div>
+      <button id="btnStart" class="btn btn-primary start-btn">▶ Click here to start</button>
+      <div class="start-mode">
+        <span id="startModePill" class="badge badge-emerald">FREE PLAY</span>
+        <span id="startHint" class="text-dim">No login needed. Play any level as often as you like.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PARTICIPANT LOGIN (event mode) ==================== -->
+  <div id="loginModal" class="modal-backdrop hidden">
+    <div class="modal-card narrow">
+      <div class="modal-head">
+        <div>
+          <div id="loginEventName" class="modal-sub">Event</div>
+          <h2 class="modal-title">Participant Login</h2>
+        </div>
+        <button id="btnLoginBack" class="btn">← Back</button>
+      </div>
+      <p class="text-dim" style="font-size:12px;margin:0 0 12px;">Enter your name and registration ID exactly as you registered.</p>
+      <div class="form-grid">
+        <div>
+          <label class="field-label" for="loginNameInput">Full Name</label>
+          <input id="loginNameInput" class="input-field" type="text" maxlength="60" autocomplete="name" placeholder="e.g. Ananya Menon" />
+        </div>
+        <div>
+          <label class="field-label" for="loginIdInput">Registration ID</label>
+          <input id="loginIdInput" class="input-field" type="text" maxlength="30" autocomplete="off" placeholder="e.g. ECE24-042" />
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <span id="loginError" class="text-crimson" style="font-size:12px;flex:1;"></span>
+        <button id="btnLogin" class="btn btn-primary btn-lg">Log in</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== LEVEL SELECT ==================== -->
+  <div id="levelModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <div id="lvlSub" class="modal-sub">Free play</div>
+          <h1 class="modal-title">Choose a Level</h1>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button id="btnLvlRefresh" class="btn hidden">⟳ Refresh</button>
+          <button id="btnCloseLevelModal" class="btn hidden">✕ Close</button>
+        </div>
+      </div>
+      <div id="lvlBanner" class="lvl-banner" data-tone="info"></div>
+      <div id="levelGrid" class="mission-grid"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 3-2-1 COUNTDOWN ==================== -->
+  <div id="countdownOverlay" class="countdown-overlay hidden">
+    <div class="cd-card">
+      <div id="cdLevel" class="cd-level">Beginner</div>
+      <div id="cdNum" class="cd-num">3</div>
+      <div id="cdGoal" class="cd-goal">Deliver the data</div>
+      <div class="cd-hint text-dim">You can set up your radio during the countdown.</div>
+    </div>
+  </div>
+
+  <!-- ==================== POST-MISSION DEBRIEF ==================== -->
+  <div id="debriefModal" class="modal-backdrop hidden">
+    <div class="modal-card narrow">
+      <div class="modal-head" style="margin-bottom:10px;">
+        <div>
+          <div id="debBadge" class="badge badge-emerald" style="margin-bottom:4px;">MISSION COMPLETE</div>
+          <h2 id="debTitle" class="modal-title">Quota Delivered!</h2>
+          <div id="debSub" class="text-dim" style="font-size:12px;">Beginner • Attempt 1 of 2</div>
+        </div>
+        <div id="debGradeOrb" class="grade-orb grade-A">A</div>
+      </div>
+
+      <div class="score-hero">
+        <div>
+          <div class="mono text-dim" style="font-size:10px;text-transform:uppercase;">Mission Score</div>
+          <div class="mono" style="font-size:28px;font-weight:900;color:#fff;">
+            <span id="debTotalPts">0</span> <span class="text-dim" style="font-size:14px;">/ 1000</span>
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <div id="debNewBestBadge" class="badge badge-purple hidden" style="margin-bottom:4px;">★ NEW BEST</div>
+          <div class="mono text-dim" style="font-size:11px;">Best on level: <strong id="debBestPts" class="text-cyan">0</strong></div>
+          <div class="mono text-dim" style="font-size:11px;">Avg Spec Eff: <strong id="debSpecEff">0 bps/Hz</strong></div>
+        </div>
+      </div>
+
+      <div class="breakdown-list">
+        <div class="breakdown-row">
+          <div class="breakdown-top">
+            <span><strong>1. Data Delivered</strong> <span id="debDataDetail" class="text-dim"></span></span>
+            <span id="debDataPts" class="mono text-emerald" style="font-weight:700;">0 / 400</span>
+          </div>
+          <div class="progress-track"><div id="debDataBar" class="progress-fill" style="width:0%;background:#10b981;"></div></div>
+        </div>
+        <div class="breakdown-row">
+          <div class="breakdown-top">
+            <span><strong>2. Clean Link (BER &lt; 1e-3)</strong> <span id="debRelDetail" class="text-dim"></span></span>
+            <span id="debRelPts" class="mono text-cyan" style="font-weight:700;">0 / 250</span>
+          </div>
+          <div class="progress-track"><div id="debRelBar" class="progress-fill" style="width:0%;background:#38bdf8;"></div></div>
+        </div>
+        <div class="breakdown-row">
+          <div class="breakdown-top">
+            <span><strong>3. Battery Saved</strong> <span id="debPowDetail" class="text-dim"></span></span>
+            <span id="debPowPts" class="mono text-amber" style="font-weight:700;">0 / 200</span>
+          </div>
+          <div class="progress-track"><div id="debPowBar" class="progress-fill" style="width:0%;background:#f59e0b;"></div></div>
+        </div>
+        <div class="breakdown-row">
+          <div class="breakdown-top">
+            <span><strong>4. Time to Spare</strong> <span id="debTimeDetail" class="text-dim"></span></span>
+            <span id="debTimePts" class="mono text-purple" style="font-weight:700;">0 / 150</span>
+          </div>
+          <div class="progress-track"><div id="debTimeBar" class="progress-fill" style="width:0%;background:#a855f7;"></div></div>
+        </div>
+      </div>
+
+      <div style="background:rgba(11,18,34,0.9);border:1px solid var(--border-soft);border-radius:10px;padding:10px 12px;margin-bottom:12px;">
+        <div class="mono text-cyan" style="font-size:10px;font-weight:700;text-transform:uppercase;margin-bottom:6px;">RF Engineering Debrief</div>
+        <ul id="debAdviceList" style="margin:0;padding-left:16px;font-size:12px;color:#cbd5e1;display:flex;flex-direction:column;gap:4px;"></ul>
+      </div>
+
+      <div id="debSubmitStatus" class="submit-status hidden"></div>
+      <div id="debActions" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+    </div>
+  </div>
+
+  <!-- ==================== RF FIELD GUIDE ==================== -->
+  <div id="guideModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <div class="modal-sub">Equations &amp; Scoring Rules</div>
+          <h2 class="modal-title">RF Engineering Field Guide</h2>
+        </div>
+        <button id="btnCloseGuide" class="btn">✕ Close</button>
+      </div>
+
+      <div class="guide-card">
+        <h3 class="text-cyan">1. Link Budget Equation (dB)</h3>
+        <div class="formula-box">P_rx (dBm) = P_tx + G_sys − L_path − L_fade</div>
+        <p style="margin:0;">Every <strong>+3 dB</strong> increase in TX Power doubles linear power in Watts and sharply increases PA battery drain. Avoid brute-forcing max TX power during clear skies.</p>
+      </div>
+
+      <div class="guide-card">
+        <h3 class="text-amber">2. Thermal Noise Floor (+3 dB Rule)</h3>
+        <div class="formula-box">N (dBm) = −174 + 10·log10(B_Hz) + NF + I_jam</div>
+        <p style="margin:0;">With receiver Noise Figure <strong>NF = 6 dB</strong>: 1 MHz gives −108 dBm, 10 MHz gives −98 dBm, and 20 MHz gives −95 dBm. <strong>Halving Bandwidth drops thermal noise by 3 dB for free</strong>—boosting SNR without draining battery!</p>
+      </div>
+
+      <div class="guide-card">
+        <h3 class="text-purple">3. Modulation, FEC &amp; Shannon-Hartley Limit</h3>
+        <div class="formula-box">C (Mbps) = B_MHz · log2(1 + SNR_linear) &nbsp;|&nbsp; Eff SNR = SNR + G_FEC − L_multipath</div>
+        <ul style="margin:4px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px;">
+          <li><strong>BPSK (1 bit/sym):</strong> Clean (BER &lt; 10⁻³) above ~7 dB Eff SNR. Storm &amp; jammer survivor.</li>
+          <li><strong>QPSK (2 bits/sym):</strong> Clean above ~10 dB Eff SNR. Reliable workhorse.</li>
+          <li><strong>16-QAM (4 bits/sym):</strong> Clean above ~17 dB Eff SNR. Great clear-sky speed.</li>
+          <li><strong>64-QAM (6 bits/sym):</strong> Clean above ~23 dB Eff SNR. Fastest, but very fragile to fade &amp; multipath jitter.</li>
+          <li><strong>FEC Coding:</strong> Rate <strong>3/4</strong> gives <strong>+1.5 dB</strong> coding gain (25% overhead); Rate <strong>1/2</strong> gives <strong>+3.5 dB</strong> coding gain (50% overhead).</li>
+        </ul>
+      </div>
+
+      <div class="guide-card">
+        <h3 class="text-emerald">4. Scoring (1,000 points per level)</h3>
+        <ul style="margin:4px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px;">
+          <li><strong>Data Delivered (400):</strong> full points when the quota is delivered, partial otherwise.</li>
+          <li><strong>Clean Link (250):</strong> share of time with BER &lt; 10⁻³. Link drops cost extra.</li>
+          <li><strong>Battery Saved (200):</strong> battery left at the end (reduced if you did not finish).</li>
+          <li><strong>Time to Spare (150):</strong> time left on the clock when you finish.</li>
+          <li><strong>Grades:</strong> S (≥900) • A (≥800) • B (≥650) • C (≥500) • F (&lt;500).</li>
+        </ul>
+      </div>
+
+      <div class="guide-card">
+        <h3 class="text-cyan">5. Levels, Help &amp; Controls</h3>
+        <ul style="margin:4px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px;">
+          <li><strong>Beginner:</strong> the coach tells you what to change, and green/red dots on the modulation buttons show which ones are safe right now.</li>
+          <li><strong>Intermediate:</strong> the coach only warns you (hazard coming, link failing, too slow).</li>
+          <li><strong>Expert:</strong> no help at all.</li>
+          <li><strong>Keyboard:</strong> 1–4 modulation (BPSK → 64-QAM) • ←/→ TX power • ↑/↓ bandwidth • F cycles FEC.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toast" class="toast">Copied to clipboard!</div>
+
+  <!-- All game logic lives in js/ (ES modules). Entry point: js/main.js -->
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

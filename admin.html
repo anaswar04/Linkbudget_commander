@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Organizer Console — Link Budget Commander</title>
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/modals.css" />
+  <link rel="stylesheet" href="css/admin.css" />
+</head>
+<body class="admin-body">
+
+  <header class="admin-top">
+    <div class="admin-brand">
+      <span class="modal-sub" style="margin:0;">Link Budget Commander</span>
+      <strong>Organizer Console</strong>
+    </div>
+    <div class="admin-top-actions">
+      <span id="adminWho" class="mono text-dim" style="font-size:11px;"></span>
+      <a href="index.html" class="btn">🎮 Open game</a>
+      <button id="btnSignOut" class="btn hidden">Sign out</button>
+    </div>
+  </header>
+
+  <main class="admin-main">
+
+    <!-- Backend not configured -->
+    <section id="cfgWarning" class="admin-card hidden">
+      <h2 class="admin-h">Backend not configured</h2>
+      <p class="text-dim">Paste your Supabase publishable (anon) key into <code>js/config/backend.js</code>, then reload this page.</p>
+    </section>
+
+    <!-- Login -->
+    <section id="loginPanel" class="admin-card admin-login hidden">
+      <h2 class="admin-h">Organizer login</h2>
+      <label class="field-label" for="loginEmail">Email</label>
+      <input id="loginEmail" class="input-field" type="email" autocomplete="username" />
+      <label class="field-label" for="loginPassword" style="margin-top:10px;">Password</label>
+      <input id="loginPassword" class="input-field" type="password" autocomplete="current-password" />
+      <div id="loginErr" class="text-crimson" style="font-size:12px;min-height:16px;margin:8px 0;"></div>
+      <button id="btnSignIn" class="btn btn-primary btn-lg" style="width:100%;">Sign in</button>
+    </section>
+
+    <!-- Signed in but not an organizer -->
+    <section id="notOrganizerPanel" class="admin-card hidden">
+      <h2 class="admin-h text-amber">This account is not an organizer</h2>
+      <p class="text-dim" style="font-size:13px;">Add it in the Supabase SQL editor:</p>
+      <pre class="formula-box">insert into public.organizers (user_id)
+select id from auth.users where email = '<span id="notOrgEmail">you@example.com</span>';</pre>
+    </section>
+
+    <!-- Dashboard -->
+    <div id="dashboard" class="hidden admin-stack">
+
+      <!-- Game mode -->
+      <section class="admin-card">
+        <div class="admin-card-head">
+          <h2 class="admin-h">Game mode</h2>
+          <span id="settingsSaved" class="mono text-dim" style="font-size:11px;"></span>
+        </div>
+        <div class="mode-switch">
+          <button class="mode-btn" data-mode="free">
+            <span class="mode-title">🎮 Free play</span>
+            <span class="mode-desc">Anyone can play without login. Practice bench on. Scores stay on each device. Use this after the event.</span>
+          </button>
+          <button class="mode-btn" data-mode="event">
+            <span class="mode-title">🏆 Event mode</span>
+            <span class="mode-desc">Participants log in with name + registration ID. Levels in order, limited attempts, best score counts. Practice off.</span>
+          </button>
+        </div>
+
+        <div id="eventControls" class="event-controls hidden">
+          <div class="event-open-row">
+            <div>
+              <div class="field-label">Event status</div>
+              <span id="eventOpenBadge" class="badge badge-amber">CLOSED</span>
+              <span id="eventOpenHint" class="text-dim" style="font-size:12px;margin-left:6px;"></span>
+            </div>
+            <button id="btnToggleOpen" class="btn btn-emerald btn-lg">▶ Open event</button>
+          </div>
+          <div class="cfg-grid">
+            <div>
+              <label class="field-label" for="cfgEventName">Event name (shown to participants)</label>
+              <input id="cfgEventName" class="input-field" type="text" maxlength="80" />
+            </div>
+            <div>
+              <label class="field-label" for="cfgAttempts">Attempts per level</label>
+              <input id="cfgAttempts" class="input-field" type="number" min="1" max="10" />
+            </div>
+            <div style="align-self:end;">
+              <button id="btnSaveCfg" class="btn btn-primary btn-lg">Save</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Results -->
+      <section class="admin-card">
+        <div class="admin-card-head">
+          <h2 class="admin-h">Participants &amp; results</h2>
+          <div class="admin-toolbar">
+            <input id="resultsSearch" class="input-field" type="search" placeholder="Search name or ID…" style="width:200px;padding:7px 10px;font-size:12px;" />
+            <label class="mono text-dim" style="font-size:11px;display:flex;align-items:center;gap:5px;">
+              <input id="autoRefresh" type="checkbox" checked /> Auto-refresh
+            </label>
+            <button id="btnRefresh" class="btn">⟳ Refresh</button>
+            <button id="btnExportCsv" class="btn btn-emerald">⬇ Export CSV</button>
+          </div>
+        </div>
+        <div id="resultsStats" class="admin-stats"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Reg ID</th>
+                <th>Name</th>
+                <th>Beginner</th>
+                <th>Intermediate</th>
+                <th>Expert</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="resultsBody">
+              <tr><td colspan="9" class="text-dim" style="text-align:center;padding:20px;">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="text-dim" style="font-size:11px;margin:8px 0 0;">
+          Ranking: total of the best score on each level (max 3000); ties go to whoever finished first.
+          "Reset" deletes that participant's attempts so they can play the level again (e.g. after a technical problem).
+        </p>
+      </section>
+
+      <!-- Add participants -->
+      <section class="admin-card">
+        <h2 class="admin-h">Add registered participants</h2>
+        <div class="cfg-grid">
+          <div>
+            <label class="field-label" for="addRegId">Registration ID</label>
+            <input id="addRegId" class="input-field" type="text" maxlength="30" placeholder="ECE24-042" />
+          </div>
+          <div>
+            <label class="field-label" for="addName">Full name</label>
+            <input id="addName" class="input-field" type="text" maxlength="60" placeholder="Ananya Menon" />
+          </div>
+          <div style="align-self:end;">
+            <button id="btnAddOne" class="btn btn-primary btn-lg">+ Add</button>
+          </div>
+        </div>
+        <label class="field-label" for="bulkInput" style="margin-top:14px;">Bulk import: one per line, <code>RegistrationID, Full Name</code> (paste straight from a spreadsheet: tab-separated works too)</label>
+        <textarea id="bulkInput" class="input-field" placeholder="ECE24-001, Ananya Menon&#10;ECE24-002, Rahul Nair"></textarea>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap;">
+          <span id="bulkResult" class="text-dim" style="font-size:12px;"></span>
+          <button id="btnBulkImport" class="btn btn-primary">⬆ Import list</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast" class="toast"></div>
+  <script type="module" src="js/admin/admin.js"></script>
+</body>
+</html>
