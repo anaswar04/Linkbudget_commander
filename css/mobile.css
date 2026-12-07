@@ -1,0 +1,155 @@
+/* ============================================================================
+   mobile.css — phone layout. Loaded last so it overrides the desktop rules.
+   Goal: during a mission, forecast + coach + all controls fit on one screen.
+   ============================================================================ */
+
+/* Desktop / tablet: phone-only helpers stay hidden */
+.btn-iq,
+.mobile-telemetry { display: none; }
+
+/* Touch devices have no keyboard shortcuts */
+@media (hover: none) {
+  .keys-hint { display: none; }
+}
+
+/* ---------------------------------------------------------------------------
+   PHONES (portrait)
+   --------------------------------------------------------------------------- */
+@media (max-width: 640px) {
+  /* iOS zooms into inputs with font-size < 16px */
+  .input-field { font-size: 16px; }
+
+  /* ---- Top bar ---- */
+  .topbar { padding: 6px 8px; }
+  .topbar-inner { gap: 6px; }
+  .topbar-row { flex-wrap: nowrap; }
+  .brand-group { flex: 1; min-width: 0; gap: 6px; }
+  .mission-title-btn { max-width: none; min-width: 0; flex: 0 1 auto; padding: 6px 9px; font-size: 12px; }
+  .nav-actions { flex-wrap: nowrap; gap: 4px; }
+  .nav-actions .btn { padding: 6px 9px; }
+
+  /* HUD: [data + battery meters | score + time] on one row */
+  .hud-strip {
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "chip chip" "meters metrics";
+    gap: 6px 10px;
+    padding: 6px 8px;
+  }
+  .participant-chip { grid-area: chip; padding-bottom: 5px; }
+  .participant-avatar { width: 22px; height: 22px; font-size: 10px; }
+  .hud-meters { grid-area: meters; flex-wrap: nowrap; gap: 8px; justify-content: stretch; }
+  .meter-box { min-width: 0; max-width: none !important; }
+  .meter-head { font-size: 9px; }
+  .hud-right-metrics { grid-area: metrics; border-top: none; padding-top: 0; gap: 10px; justify-content: flex-end; }
+  .metric-pill .val { font-size: 14px; }
+
+  /* While playing, hide the name chip to save space */
+  body.in-mission .participant-chip { display: none; }
+  body.in-mission .hud-strip { grid-template-areas: "meters metrics"; }
+
+  /* ---- Main area: reorder panels, forecast first ---- */
+  .main-wrap { padding: 6px 6px 12px; gap: 6px; }
+  .visual-grid { display: contents; }
+  .radar-panel    { order: 1; }
+  .coach-bar      { order: 2; }
+  .controls-panel { order: 3; }
+  .iq-panel       { order: 4; display: none; }
+  body.show-iq .iq-panel { display: block; }
+
+  .panel { padding: 8px; border-radius: 12px; }
+  .panel-header { margin-bottom: 6px; }
+  .panel-title { font-size: 10px; }
+  .btn-iq { display: inline-flex; padding: 3px 7px; font-size: 10px; }
+  body.show-iq .btn-iq { background: rgba(56, 189, 248, 0.22); border-color: var(--cyan); }
+
+  /* forecast grows to use spare height on tall phones */
+  .radar-shell { height: clamp(150px, calc(100svh - 610px), 260px); }
+  .radar-panel .telemetry-grid { display: none; }
+  .mobile-telemetry {
+    display: block;
+    margin-top: 6px;
+    font-size: 11px;
+    text-align: center;
+    color: var(--text-dim);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mobile-telemetry b:not([class]) { color: #e2e8f0; }
+
+  .constellation-shell { max-height: 200px; }
+  .iq-panel .telemetry-grid { grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .tel-cell { padding: 4px 2px; }
+  .tel-cell .k { font-size: 8px; }
+  .tel-cell .v { font-size: 11px; }
+
+  /* ---- Coach ---- */
+  .coach-bar { padding: 7px 10px; gap: 8px; font-size: 12.5px; min-height: 0; border-radius: 12px; }
+  .coach-icon { font-size: 15px; }
+  .coach-eta { font-size: 10.5px; }
+
+  /* ---- Controls: compact, big enough for thumbs ---- */
+  .controls-grid { gap: 8px; }
+  .ctrl-block { gap: 4px; }
+  .ctrl-label, .ctrl-meta { font-size: 10px; }
+  .slider-foot { font-size: 9px; }
+  .seg-btn { min-height: 38px; font-size: 12px; padding: 4px 2px; }
+  .sandbox-box { gap: 8px; padding: 8px; }
+
+  .footer-bar { display: none; }
+
+  /* ---- Overlays ---- */
+  .cd-num { font-size: 76px; }
+  .cd-card { margin: 0 12px; }
+  .cd-goal { font-size: 14px; padding: 0 16px; }
+  .start-screen { padding-top: 56px; }
+  .start-tag { font-size: 14px; }
+  .start-step { padding: 9px 10px; }
+  .modal-backdrop { padding: 8px; }
+  .modal-card { max-height: 96vh; }
+  .score-hero { padding: 10px; }
+}
+
+/* ---------------------------------------------------------------------------
+   PHONES (landscape): forecast on the left, coach + controls on the right
+   --------------------------------------------------------------------------- */
+@media (orientation: landscape) and (max-height: 500px) {
+  .topbar { position: static; padding: 4px 8px; }
+  .hud-strip { padding: 4px 8px; grid-template-columns: 1fr auto; }
+  .participant-chip { display: none; }
+  .hud-right-metrics { border-left: none; border-top: none; padding: 0; }
+
+  .main-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-auto-flow: dense;
+    align-items: start;
+    padding: 6px 8px;
+    gap: 6px 8px;
+  }
+  .visual-grid { display: contents; }
+  .radar-panel    { grid-column: 1; grid-row: 1 / span 2; }
+  .coach-bar      { grid-column: 2; grid-row: 1; }
+  .controls-panel { grid-column: 2; grid-row: 2; }
+  .iq-panel       { display: none; }
+  .btn-iq         { display: none; }
+
+  .panel { padding: 8px; }
+  .radar-shell { height: 170px; }
+  .radar-panel .telemetry-grid { display: none; }
+  .mobile-telemetry { display: block; margin-top: 6px; font-size: 11px; text-align: center; color: var(--text-dim); }
+  .mobile-telemetry b:not([class]) { color: #e2e8f0; }
+  .controls-grid { grid-template-columns: 1fr; gap: 6px; }
+  .seg-btn { min-height: 32px; }
+  .coach-bar { padding: 5px 10px; font-size: 11.5px; min-height: 0; }
+  .footer-bar { display: none; }
+
+  /* squeeze vertical space: phones in landscape are ~360-430px tall */
+  .topbar-inner { gap: 4px; }
+  .mission-title-btn, .nav-actions .btn { padding: 4px 9px; }
+  .hud-strip { padding: 3px 8px; }
+  .controls-panel { padding: 6px 8px; }
+  .ctrl-block { gap: 3px; }
+  .slider-foot { display: none; }
+  .ctrl-label, .ctrl-meta { font-size: 10px; }
+}

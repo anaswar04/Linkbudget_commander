@@ -113,7 +113,14 @@ a.btn { text-decoration: none; }
   pointer-events: none; /* players can set up the radio during the countdown */
   background: radial-gradient(circle at center, rgba(5, 10, 20, 0.78), rgba(5, 10, 20, 0.25) 70%);
 }
-.cd-card { text-align: center; }
+.cd-card {
+  text-align: center;
+  padding: 18px 28px;
+  border-radius: 18px;
+  background: rgba(7, 13, 25, 0.88);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+}
 .cd-level {
   font-family: var(--font-mono);
   font-size: 13px;

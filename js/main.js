@@ -14,6 +14,11 @@ import { bindAppUi, initApp, finishMission } from './game.js';
 function bindGuideAndMute() {
   $('btnGuide').addEventListener('click', () => { AudioFX.playClick(580); show('guideModal'); });
   $('btnCloseGuide').addEventListener('click', () => hide('guideModal'));
+  // Phones: the I/Q constellation panel is collapsed until requested
+  $('btnToggleIq').addEventListener('click', () => {
+    document.body.classList.toggle('show-iq');
+    resizeCanvases();
+  });
   $('btnMute').addEventListener('click', () => {
     AudioFX.muted = !AudioFX.muted;
     $('btnMute').textContent = AudioFX.muted ? '🔇' : '🔊';

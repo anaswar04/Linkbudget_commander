@@ -3,6 +3,8 @@ import { $ } from '../utils/dom.js';
 import { state, isEventMode } from '../state.js';
 import { calculateScoreBreakdown } from '../engine/scoring.js';
 
+let lastMobileTelemetry = '';
+
 export function updateLiveUI() {
   const m = state.mission;
 
@@ -63,6 +65,13 @@ export function updateLiveUI() {
   $('telBer').className = `v ${state.ber >= 1e-2 ? 'text-crimson' : state.ber >= 1e-3 ? 'text-amber' : 'text-emerald'}`;
   $('telGoodput').textContent = `${state.goodputMbps.toFixed(1)} Mbps`;
   $('telShannon').textContent = `${state.shannonMbps.toFixed(1)} Mbps`;
+
+  // Phone layout: compact one-line summary + flag for "mission in progress"
+  document.body.classList.toggle('in-mission', state.running || state.countingDown);
+  const linkWord = state.linkDropped ? '<b class="text-crimson">DROP</b>'
+    : state.ber >= 1e-3 ? '<b class="text-amber">HIGH BER</b>' : '<b class="text-emerald">LOCKED</b>';
+  const mt = `Link ${linkWord} · SNR <b>${state.snrDb.toFixed(1)}</b> dB · BER <b>${state.ber < 1e-8 ? '<1e-8' : state.ber.toExponential(0)}</b> · <b>${state.goodputMbps.toFixed(1)}</b> Mbps`;
+  if (mt !== lastMobileTelemetry) { $('mobileTelemetry').innerHTML = mt; lastMobileTelemetry = mt; }
 
   $('telPrx').textContent = `${state.prxDbm.toFixed(1)} dBm`;
   $('telNoise').textContent = `${state.noiseDbm.toFixed(1)} dBm`;

@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="css/layout.css" />
   <link rel="stylesheet" href="css/modals.css" />
   <link rel="stylesheet" href="css/screens.css" />
+  <link rel="stylesheet" href="css/mobile.css" />
 </head>
 <body>
 
@@ -23,7 +24,7 @@
         </div>
 
         <div class="nav-actions">
-          <button id="btnGuide" class="btn">📘 Guide</button>
+          <button id="btnGuide" class="btn">📘<span class="hide-sm"> Guide</span></button>
           <button id="btnMute" class="btn" title="Toggle sound">🔊</button>
         </div>
       </div>
@@ -46,7 +47,7 @@
         <div class="hud-meters">
           <div class="meter-box">
             <div class="meter-head">
-              <span class="text-dim">DATA QUOTA</span>
+              <span class="text-dim">DATA<span class="hide-sm"> QUOTA</span></span>
               <span id="hudDataText" class="text-emerald">0 / 240 MB</span>
             </div>
             <div class="progress-track">
@@ -85,7 +86,7 @@
     <div class="visual-grid">
 
       <!-- LEFT PANEL: I/Q CONSTELLATION & CORE RF METRICS -->
-      <section class="panel">
+      <section id="iqPanel" class="panel iq-panel">
         <div class="panel-header">
           <h2 class="panel-title">
             <span class="dot" style="background:var(--cyan);box-shadow:0 0 8px var(--cyan);"></span>
@@ -122,18 +123,24 @@
       </section>
 
       <!-- RIGHT PANEL: CHANNEL RADAR FORECAST & LINK BUDGET -->
-      <section class="panel">
+      <section id="radarPanel" class="panel radar-panel">
         <div class="panel-header">
           <h2 class="panel-title">
             <span class="dot" style="background:var(--emerald);box-shadow:0 0 8px var(--emerald);"></span>
             RF Link Path &amp; 10s Channel Forecast
           </h2>
-          <span id="activeHazardTag" class="badge badge-cyan">CHANNEL: CLEAR</span>
+          <span style="display:flex;gap:6px;align-items:center;">
+            <button id="btnToggleIq" class="btn btn-iq" title="Show the I/Q constellation">📡 I/Q</button>
+            <span id="activeHazardTag" class="badge badge-cyan">CHANNEL: CLEAR</span>
+          </span>
         </div>
 
         <div class="canvas-shell radar-shell">
           <canvas id="channelCanvas"></canvas>
         </div>
+
+        <!-- Phones only: one-line link summary (the I/Q panel is collapsed there) -->
+        <div id="mobileTelemetry" class="mobile-telemetry mono"></div>
 
         <div class="telemetry-grid">
           <div class="tel-cell">
@@ -196,7 +203,7 @@
     </section>
 
     <!-- ==================== BOTTOM RF CONTROL DECK ==================== -->
-    <section class="panel">
+    <section class="panel controls-panel">
       <div class="controls-grid">
         <!-- 1. TX Power Slider -->
         <div class="ctrl-block">
@@ -262,7 +269,7 @@
 
   <footer class="footer-bar">
     <span>Link Budget Commander • ECE Wireless Communications</span>
-    <span class="mono">Keys: 1–4 modulation · ←/→ TX power · ↑/↓ bandwidth · F = FEC</span>
+    <span class="mono keys-hint">Keys: 1–4 modulation · ←/→ TX power · ↑/↓ bandwidth · F = FEC</span>
   </footer>
 
   <!-- ==================== START SCREEN ==================== -->
